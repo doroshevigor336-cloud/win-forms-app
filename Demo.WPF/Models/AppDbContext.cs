@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using System;
 
-namespace CsvWpfApp.Models
+namespace Demo.WPF.Models
 {
 // Inherits Entity Frame
 public class AppDbContext : DbContext

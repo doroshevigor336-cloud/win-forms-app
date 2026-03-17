@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace CsvWpfApp.ViewModels
+namespace Demo.WPF.ViewModels
 {
     // Updates interface on property changes
     public class ViewModelBase : INotifyPropertyChanged

@@ -6,9 +6,9 @@ using System.Windows;
 using System.Windows.Controls;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
-using CsvWpfApp.Models;
+using Demo.WPF.Models;
 
-namespace CsvWpfApp.Services
+namespace Demo.WPF.Services
 {
     // Inherits the abstract class
     public class ExcelExportService : ExportService

@@ -1,4 +1,4 @@
-namespace CsvWpfApp
+namespace Demo.WPF
 {
 public class Record
 {

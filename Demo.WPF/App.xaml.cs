@@ -2,10 +2,10 @@
 using System.IO;
 using System.Windows;
 using Microsoft.Extensions.Configuration;
-using CsvWpfApp.ViewModels;
-using CsvWpfApp.Views;
+using Demo.WPF.ViewModels;
+using Demo.WPF.Views;
 
-namespace CsvWpfApp
+namespace Demo.WPF
 {
     public partial class App : Application
     {

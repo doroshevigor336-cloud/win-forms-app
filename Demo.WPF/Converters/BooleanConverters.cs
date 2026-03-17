@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
-namespace CsvWpfApp.Converters
+namespace Demo.WPF.Converters
 {
     public class BooleanToVisibilityConverter : IValueConverter
     {

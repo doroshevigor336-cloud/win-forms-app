@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
-using CsvWpfApp.Models;
+using Demo.WPF.Models;
 
-namespace CsvWpfApp.Services
+namespace Demo.WPF.Services
 {
     public class FilterService
     {

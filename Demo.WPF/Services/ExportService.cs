@@ -2,9 +2,9 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using CsvWpfApp.Models;
+using Demo.WPF.Models;
 
-namespace CsvWpfApp.Services
+namespace Demo.WPF.Services
 {
 
     // A basic class for other classes used in export services

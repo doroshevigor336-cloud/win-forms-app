@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Input;
 
-namespace CsvWpfApp.ViewModels
+namespace Demo.WPF.ViewModels
 {
     public class RelayCommand : ICommand
     {

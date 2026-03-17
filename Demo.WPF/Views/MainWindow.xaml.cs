@@ -1,7 +1,7 @@
 ﻿using System.Windows;
-using CsvWpfApp.ViewModels;
+using Demo.WPF.ViewModels;
 
-namespace CsvWpfApp.Views
+namespace Demo.WPF.Views
 {
     public partial class MainWindow : Window
     {

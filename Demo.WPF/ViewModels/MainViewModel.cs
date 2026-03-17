@@ -9,10 +9,10 @@ using System.Windows.Input;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Win32;
-using CsvWpfApp.Models;
-using CsvWpfApp.Services;
+using Demo.WPF.Models;
+using Demo.WPF.Services;
 
-namespace CsvWpfApp.ViewModels
+namespace Demo.WPF.ViewModels
 {
     public class MainViewModel : ViewModelBase
     {
