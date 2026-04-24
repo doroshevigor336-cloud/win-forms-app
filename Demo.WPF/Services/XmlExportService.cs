@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Xml;
 using Microsoft.EntityFrameworkCore;
 using Demo.WPF.Models;
+using Demo.WPF.Services;
 
 namespace Demo.WPF.Services
 {
@@ -47,7 +48,7 @@ namespace Demo.WPF.Services
                     parameters.SurName);
                 
                 // Creates a progress window with 0 progress
-                _progressWindow = new XmlProgressWindow("Экспорт в XML", 0, this);
+                _progressWindow = new XmlProgressWindow(ResourceService.Dialog_Info, 0, this);
                 _progressWindow.Show();
                 
                 // Exports with batches for more optimized process
@@ -184,7 +185,7 @@ namespace Demo.WPF.Services
                 Filter = "XML файлы (*.xml)|*.xml",
                 DefaultExt = "xml",
                 FileName = $"export_{DateTime.Now:yyyyMMdd_HHmmss}.xml",
-                Title = "Экспорт в XML"
+                Title = ResourceService.FileDialog_ExportXml
             };
             
             if (saveDialog.ShowDialog() == true)
@@ -233,7 +234,7 @@ namespace Demo.WPF.Services
                 
                 _lblStatus = new Label
                 {
-                    Content = "Начало экспорта",
+                    Content = ResourceService.Status_ImportStarted,
                     HorizontalAlignment = HorizontalAlignment.Center
                 };
                 Grid.SetRow(_lblStatus, 0);
@@ -256,8 +257,8 @@ namespace Demo.WPF.Services
                 {
                     if (!_parentService.IsCancelled)
                     {
-                        var result = MessageBox.Show("Отменить экспорт?", 
-                            "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                        var result = MessageBox.Show(ResourceService.Dialog_ConfirmCancel, 
+                            ResourceService.Dialog_Info, MessageBoxButton.YesNo, MessageBoxImage.Question);
                         if (result == MessageBoxResult.Yes)
                         {
                             _parentService.CancelExport();
@@ -292,7 +293,7 @@ namespace Demo.WPF.Services
                     _progressBar.Value = Math.Min(current, (int)_progressBar.Maximum);
         
                 if (_lblStatus != null)
-                    _lblStatus.Content = $"Экспортировано: {current:N0} / {total:N0}";
+                    _lblStatus.Content = $"{ResourceService.Import_Imported}: {current:N0} / {total:N0}";
             }
         }
     }

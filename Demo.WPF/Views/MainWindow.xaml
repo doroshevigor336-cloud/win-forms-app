@@ -2,8 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:converters="clr-namespace:Demo.WPF.Converters"
-        Title="Приложение для импорта CSV и экспорта в Excel/XML" Height="600" Width="1000"
-        WindowStartupLocation="CenterScreen">
+        Title="Application" Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        Loaded="MainWindow_Loaded">
     
     <Window.Resources>
         <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
@@ -18,25 +19,32 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+
+        <!-- Buttons for localization-->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,10,0">
+            <Button x:Name="RussianLanguageButton" Content="Русский" Width="60" Margin="5" Click="SetRussianLanguage"/>
+            <Button x:Name="EnglishLanguageButton" Content="English" Width="60" Margin="5" Click="SetEnglishLanguage"/>
+        </StackPanel>
 
         <!-- Buttons panel -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-            <Button Content="Импорт CSV" 
+            <Button x:Name="ImportButton" Content="Импорт CSV" 
                     Command="{Binding ImportCommand}"
                     Padding="10,5" Margin="0,0,5,0"
                     IsEnabled="{Binding IsImporting, Converter={StaticResource InverseBooleanConverter}}"/>
             
-            <Button Content="Отмена" 
+            <Button x:Name="CancelButton" Content="Отмена" 
                     Command="{Binding CancelCommand}"
                     Padding="10,5" Margin="0,0,5,0"
                     Visibility="{Binding IsImporting, Converter={StaticResource BooleanToVisibilityConverter}}"/>
             
-            <Button Content="Экспорт Excel" 
+            <Button x:Name="ExportExcelButton" Content="Экспорт Excel" 
                     Command="{Binding ExportExcelCommand}"
                     Padding="10,5" Margin="5,0"/>
             
-            <Button Content="Экспорт XML" 
+            <Button x:Name="ExportXmlButton" Content="Экспорт XML" 
                     Command="{Binding ExportXmlCommand}"
                     Padding="10,5" Margin="5,0"/>
         </StackPanel>
@@ -44,15 +52,15 @@
         <!-- Filters panels -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
             <WrapPanel>
-                <Label Content="Фамилия:"/>
+                <Label x:Name="LastNameLabel" Content="Фамилия:"/>
                 <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" 
                          Width="100" Margin="0,0,10,0"/>
                 
-                <Label Content="Имя:"/>
+                <Label x:Name="FirstNameLabel" Content="Имя:"/>
                 <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" 
                          Width="100" Margin="0,0,10,0"/>
                 
-                <Label Content="Отчество:"/>
+                <Label x:Name="SurNameLabel" Content="Отчество:"/>
                 <TextBox Text="{Binding SurName, UpdateSourceTrigger=PropertyChanged}" 
                          Width="100"/>
             </WrapPanel>
@@ -60,12 +68,12 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
             <WrapPanel>
-                <Label Content="Город:"/>
+                <Label x:Name="CityLabel" Content="Город:"/>
                 <ComboBox ItemsSource="{Binding Cities}" 
                           SelectedItem="{Binding SelectedCity}"
                           Width="120" Margin="0,0,10,0"/>
                 
-                <Label Content="Страна:"/>
+                <Label x:Name="CountryLabel" Content="Страна:"/>
                 <ComboBox ItemsSource="{Binding Countries}" 
                           SelectedItem="{Binding SelectedCountry}"
                           Width="120" Margin="0,0,10,0"/>
@@ -74,10 +82,10 @@
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,10">
             <WrapPanel>
-                <Label Content="Дата с:"/>
+                <Label x:Name="DateFromLabel" Content="С даты:"/>
                 <DatePicker SelectedDate="{Binding DateFrom}" Width="120" Margin="0,0,10,0"/>
                 
-                <Label Content="по:"/>
+                <Label x:Name="DateToLabel" Content="По дату:"/>
                 <DatePicker SelectedDate="{Binding DateTo}" Width="120" Margin="0,0,10,0"/>
             </WrapPanel>
         </StackPanel>
@@ -89,15 +97,28 @@
                   IsReadOnly="True"
                   Margin="0,0,0,10"/>
 
+        <!-- Pagination panel with page number input -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,5">
+            <Button x:Name="PrevPageButton" Content="◀" Command="{Binding PrevPageCommand}" Width="50" Margin="5" Padding="5"/>
+            <TextBlock x:Name="PageInfoText" Text="{Binding PageInfo}" VerticalAlignment="Center" Margin="10,0" FontSize="14"/>
+            <Button x:Name="NextPageButton" Content="▶" Command="{Binding NextPageCommand}" Width="50" Margin="5" Padding="5"/>
+            
+        <!-- Page number input -->
+        <TextBox x:Name="PageNumberBox" Width="60" Margin="5" TextAlignment="Center" 
+                VerticalContentAlignment="Center" 
+                Text="{Binding CurrentPage, UpdateSourceTrigger=Explicit}"
+                LostFocus="PageNumberBox_LostFocus"/>
+        </StackPanel>
+
         <!-- ProgressBar and status -->
-        <StackPanel Grid.Row="5">
+        <StackPanel Grid.Row="6">
             <ProgressBar Value="{Binding ProgressValue}" 
                          Height="20"
                          Maximum="100"
                          Visibility="{Binding IsProgressVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
             <StatusBar>
                 <StatusBarItem>
-                    <TextBlock Text="{Binding StatusMessage}" />
+                    <TextBlock x:Name="StatusText" Text="{Binding StatusMessage}" />
                 </StatusBarItem>
             </StatusBar>
         </StackPanel>

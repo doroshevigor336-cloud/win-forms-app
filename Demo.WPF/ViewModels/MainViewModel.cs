@@ -29,8 +29,8 @@ namespace Demo.WPF.ViewModels
         private ObservableCollection<string> _countries = new();
 
         // Properties for filtration
-        private string _selectedCity = "(Все города)";
-        private string _selectedCountry = "(Все страны)";
+        private string _selectedCity = ResourceService.Filter_AllCities;
+        private string _selectedCountry = ResourceService.Filter_AllCountries;
         private string _firstName = string.Empty;
         private string _lastName = string.Empty;
         private string _surName = string.Empty;
@@ -46,6 +46,28 @@ namespace Demo.WPF.ViewModels
         private bool _isImporting;
         private CancellationTokenSource? _cancellationTokenSource;
 
+        // Pagination fields
+        private int _currentPage = 1;
+        private int _pageSize = 100;
+        private int _totalPages;
+        private int _totalRecords;
+        private bool _isLoading = false;
+
+        // Event for filters
+        public event EventHandler? FiltersChanged;
+
+        protected virtual void OnFiltersChanged()
+        {
+            FiltersChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        // Resets pages
+        public void ResetToFirstPageAndReload()
+        {
+            _currentPage = 1;
+            LoadFilters();
+            LoadData();
+        }
 
         public MainViewModel(IConfiguration configuration)
         {
@@ -56,19 +78,39 @@ namespace Demo.WPF.ViewModels
             _excelExportService = new ExcelExportService(_filterService);
             _xmlExportService = new XmlExportService(_filterService);
 
+            // Loads data when the filters are changed (event)
+            FiltersChanged += (s, e) => LoadData();
+
             // Commands
             ImportCommand = new RelayCommand(ExecuteImport, CanExecuteImport);
             FilterCommand = new RelayCommand(ExecuteFilter);
             ExportExcelCommand = new RelayCommand(ExecuteExportExcel);
             ExportXmlCommand = new RelayCommand(ExecuteExportXml);
             CancelCommand = new RelayCommand(ExecuteCancel, CanExecuteCancel);
+            
+            // Pagination commands for optimization
+            PrevPageCommand = new RelayCommand(ExecutePrevPage, CanExecutePrevPage);
+            NextPageCommand = new RelayCommand(ExecuteNextPage, CanExecuteNextPage);
+
+            GoToPageCommand = new RelayCommand(ExecuteGoToPage, CanExecuteGoToPage);
 
             // Standart values
             _dateFrom = DateTime.Today.AddMonths(-1);
             _dateTo = DateTime.Today;
+        }
 
-            LoadFilters();
-            LoadData();
+        public async Task InitializeAsync()
+        {
+            IsProgressVisible = true;
+            StatusMessage = ResourceService.Status_LoadingFilters;
+    
+            await Task.Run(() => LoadFilters());
+    
+            StatusMessage = ResourceService.Status_LoadingData;
+            await Task.Run(() => LoadData());
+    
+            IsProgressVisible = false;
+            StatusMessage = $"{ResourceService.Status_RecordsLoaded} {Records.Count}";
         }
 
         // Collections for data showcases
@@ -97,7 +139,10 @@ namespace Demo.WPF.ViewModels
             set
             {
                 if (SetProperty(ref _selectedCity, value))
-                    LoadData();
+                {
+                    _currentPage = 1;
+                    OnFiltersChanged();
+                }
             }
         }
 
@@ -107,7 +152,10 @@ namespace Demo.WPF.ViewModels
             set
             {
                 if (SetProperty(ref _selectedCountry, value))
-                    LoadData();
+                {
+                    _currentPage = 1;
+                    OnFiltersChanged();
+                }
             }
         }
 
@@ -117,7 +165,10 @@ namespace Demo.WPF.ViewModels
             set
             {
                 if (SetProperty(ref _firstName, value))
-                    LoadData();
+                {
+                    _currentPage = 1;
+                    OnFiltersChanged();
+                }
             }
         }
 
@@ -127,7 +178,10 @@ namespace Demo.WPF.ViewModels
             set
             {
                 if (SetProperty(ref _lastName, value))
-                    LoadData();
+                {
+                    _currentPage = 1;
+                    OnFiltersChanged();
+                }
             }
         }
 
@@ -137,7 +191,10 @@ namespace Demo.WPF.ViewModels
             set
             {
                 if (SetProperty(ref _surName, value))
-                    LoadData();
+                {
+                    _currentPage = 1;
+                    OnFiltersChanged();
+                }
             }
         }
 
@@ -147,7 +204,10 @@ namespace Demo.WPF.ViewModels
             set
             {
                 if (SetProperty(ref _dateFrom, value))
-                    LoadData();
+                {
+                    _currentPage = 1;
+                    OnFiltersChanged();
+                }
             }
         }
 
@@ -157,7 +217,73 @@ namespace Demo.WPF.ViewModels
             set
             {
                 if (SetProperty(ref _dateTo, value))
+                {
+                    _currentPage = 1;
+                    OnFiltersChanged();
+                }
+            }
+        }
+
+        // Pagination properties
+        public int CurrentPage
+        {
+            get => _currentPage;
+            set => SetProperty(ref _currentPage, value);
+        }
+
+        public int TotalPages
+        {
+            get => _totalPages;
+            set => SetProperty(ref _totalPages, value);
+        }
+
+        public string PageInfo => $"{ResourceService.Pagination_Page} {CurrentPage} {ResourceService.Pagination_Of} {TotalPages}";
+
+        // Pagination commands
+        public ICommand PrevPageCommand { get; }
+        public ICommand NextPageCommand { get; }
+        public ICommand GoToPageCommand { get; }
+
+        private bool CanExecutePrevPage(object? parameter) => !_isLoading && CurrentPage > 1;
+        private bool CanExecuteNextPage(object? parameter) => !_isLoading && CurrentPage < TotalPages;
+
+        private void ExecutePrevPage(object? parameter)
+        {
+            if (CurrentPage > 1)
+            {
+                CurrentPage--;
+                LoadData();
+            }
+        }
+
+        private void ExecuteNextPage(object? parameter)
+        {
+            if (CurrentPage < TotalPages)
+            {
+                CurrentPage++;
+                LoadData();
+            }
+        }
+
+        private bool CanExecuteGoToPage(object? parameter)
+        {
+            if (_isLoading) return false;
+            if (parameter is string text && int.TryParse(text, out int page))
+            {
+                return page >= 1 && page <= _totalPages && page != _currentPage;
+            }
+            return false;
+        }
+
+        private void ExecuteGoToPage(object? parameter)
+        {
+            if (parameter is string text && int.TryParse(text, out int page))
+            {
+                if (page >= 1 && page <= _totalPages && page != _currentPage)
+                {
+                    CurrentPage = page;
                     LoadData();
+                }
             }
         }
 
@@ -212,7 +338,7 @@ namespace Demo.WPF.ViewModels
             var dialog = new OpenFileDialog
             {
                 Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
-                Title = "Выберите CSV файл"
+                Title = ResourceService.FileDialog_SelectCsv
             };
 
             if (dialog.ShowDialog() != true) return;
@@ -224,41 +350,31 @@ namespace Demo.WPF.ViewModels
             try
             {
                 var filePath = dialog.FileName;
-                var fileInfo = new FileInfo(filePath);
 
-                StatusMessage = "Начало импорта";
+                StatusMessage = ResourceService.Status_ImportStarted;
                 ProgressValue = 0;
 
-                // Counts lines for the progressbar
-                var totalLines = await CountLinesAsync(filePath, _cancellationTokenSource.Token);
-                StatusMessage = $"Обработка файла ({totalLines:N0} строк)";
+                // Импортируем без предварительного подсчета строк
+                var importedCount = await ImportCsvStreamingAsync(filePath, _cancellationTokenSource.Token);
 
-                // Import function
-                var importedCount = await ImportCsvOptimizedAsync(filePath, totalLines, _cancellationTokenSource.Token);
-
-                // If the import is successful 
                 if (!_cancellationTokenSource.IsCancellationRequested)
                 {
-                    StatusMessage = $"Импорт завершен: {importedCount:N0} записей";
+                    StatusMessage = $"{ResourceService.Status_ImportCompleted} {importedCount:N0} {ResourceService.Import_RecordsCount}";
                     
                     // Updates filters and data
+                    _currentPage = 1;
                     LoadFilters();
                     LoadData();
                 }
             }
-
-            // If cancelled
             catch (OperationCanceledException)
             {
-                StatusMessage = "Импорт отменен";
+                StatusMessage = ResourceService.Status_ImportCancelled;
             }
-
-            // If an error occurs
             catch (Exception ex)
             {
-                StatusMessage = $"Ошибка: {ex.Message}";
+                StatusMessage = $"{ResourceService.Dialog_Error}: {ex.Message}";
             }
-
             finally
             {
                 IsImporting = false;
@@ -268,37 +384,20 @@ namespace Demo.WPF.ViewModels
             }
         }
 
-        // Function that counts lines for progressbar
-        private async Task<int> CountLinesAsync(string filePath, CancellationToken cancellationToken)
-        {
-            return await Task.Run(() =>
-            {
-                var count = 0;
-                using var reader = new StreamReader(filePath);
-                while (reader.ReadLine() != null)
-                {
-                    count++;
-                    if (count % 10000 == 0 && cancellationToken.IsCancellationRequested)
-                        break;
-                }
-                return count;
-            }, cancellationToken);
-        }
-
-        // A function for CSV import
-        private async Task<int> ImportCsvOptimizedAsync(string filePath, int totalLines, CancellationToken cancellationToken)
+        // Optimized import
+        private async Task<int> ImportCsvStreamingAsync(string filePath, CancellationToken cancellationToken)
         {
             using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync(cancellationToken);
 
-            StatusMessage = "Очистка старых данных";
+            StatusMessage = ResourceService.Status_ClearingData;
             await ClearTableAsync(connection, cancellationToken);
 
             await CreateTempTableAsync(connection, cancellationToken);
 
-            using var reader = new StreamReader(filePath);
+            using var reader = new StreamReader(filePath);     
             await reader.ReadLineAsync();
-
+            
             var dataTable = new DataTable();
             dataTable.Columns.Add("Date", typeof(DateTime));
             dataTable.Columns.Add("FirstName", typeof(string));
@@ -309,8 +408,9 @@ namespace Demo.WPF.ViewModels
 
             var importedCount = 0;
             var batchCount = 0;
-
-            string line;
+            string? line;
+            
+            // Reads file one time
             while ((line = await reader.ReadLineAsync()) != null)
             {
                 if (cancellationToken.IsCancellationRequested)
@@ -336,12 +436,14 @@ namespace Demo.WPF.ViewModels
                     if (batchCount >= BATCH_SIZE)
                     {
                         await BulkInsertAsync(connection, dataTable, cancellationToken);
-
-                        ProgressValue = (int)((double)importedCount / totalLines * 100);
-                        StatusMessage = $"Импортировано {importedCount:N0} из {totalLines - 1:N0} строк";
-
+                        
+                        // Updates progress
+                        StatusMessage = $"{ResourceService.Import_Imported} {importedCount:N0} {ResourceService.Import_RecordsCount}";
+                        
                         dataTable.Clear();
                         batchCount = 0;
+                    
+                        await Task.Delay(1, cancellationToken);
                     }
                 }
                 catch (FormatException)
@@ -354,13 +456,12 @@ namespace Demo.WPF.ViewModels
             if (!cancellationToken.IsCancellationRequested && dataTable.Rows.Count > 0)
             {
                 await BulkInsertAsync(connection, dataTable, cancellationToken);
-                ProgressValue = (int)((double)importedCount / totalLines * 100);
-                StatusMessage = $"Импортировано {importedCount:N0} из {totalLines - 1:N0} строк";
+                StatusMessage = $"{ResourceService.Import_Imported} {importedCount:N0} {ResourceService.Import_RecordsCount}";
             }
 
             if (!cancellationToken.IsCancellationRequested && importedCount > 0)
             {
-                StatusMessage = "Завершение импорта";
+                StatusMessage = ResourceService.Status_FinalizingImport;
                 await MergeTempTableAsync(connection, cancellationToken);
             }
 
@@ -429,6 +530,7 @@ namespace Demo.WPF.ViewModels
         // Filter
         private void ExecuteFilter(object? parameter)
         {
+            _currentPage = 1;
             LoadData();
         }
 
@@ -441,17 +543,17 @@ namespace Demo.WPF.ViewModels
                 await _excelExportService.ExportWithDialogAsync(
                     dateFrom: DateFrom,
                     dateTo: DateTo,
-                    city: SelectedCity != "(Все города)" ? SelectedCity : null,
-                    country: SelectedCountry != "(Все страны)" ? SelectedCountry : null,
+                    city: SelectedCity != ResourceService.Filter_AllCities ? SelectedCity : null,
+                    country: SelectedCountry != ResourceService.Filter_AllCountries ? SelectedCountry : null,
                     firstName: string.IsNullOrWhiteSpace(FirstName) ? null : FirstName,
                     lastName: string.IsNullOrWhiteSpace(LastName) ? null : LastName,
                     surName: string.IsNullOrWhiteSpace(SurName) ? null : SurName);
 
-                StatusMessage = "Экспорт в Excel завершен";
+                StatusMessage = ResourceService.Status_ExportExcelCompleted;
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Ошибка: {ex.Message}";
+                StatusMessage = $"{ResourceService.Error_ExportExcel}: {ex.Message}";
             }
             finally
             {
@@ -468,17 +570,17 @@ namespace Demo.WPF.ViewModels
                 await _xmlExportService.ExportWithDialogAsync(
                     dateFrom: DateFrom,
                     dateTo: DateTo,
-                    city: SelectedCity != "(Все города)" ? SelectedCity : null,
-                    country: SelectedCountry != "(Все страны)" ? SelectedCountry : null,
+                    city: SelectedCity != ResourceService.Filter_AllCities ? SelectedCity : null,
+                    country: SelectedCountry != ResourceService.Filter_AllCountries ? SelectedCountry : null,
                     firstName: string.IsNullOrWhiteSpace(FirstName) ? null : FirstName,
                     lastName: string.IsNullOrWhiteSpace(LastName) ? null : LastName,
                     surName: string.IsNullOrWhiteSpace(SurName) ? null : SurName);
 
-                StatusMessage = "Экспорт в XML завершен";
+                StatusMessage = ResourceService.Status_ExportXmlCompleted;
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Ошибка: {ex.Message}";
+                StatusMessage = $"{ResourceService.Error_ExportXml}: {ex.Message}";
             }
             finally
             {
@@ -498,8 +600,8 @@ namespace Demo.WPF.ViewModels
                         .Distinct()
                         .OrderBy(c => c)
                         .ToList()!);
-                Cities.Insert(0, "(Все города)");
-                SelectedCity = "(Все города)";
+                Cities.Insert(0, ResourceService.Filter_AllCities);
+                SelectedCity = ResourceService.Filter_AllCities;
 
                 Countries = new ObservableCollection<string>(
                     _dbContext.Records
@@ -508,43 +610,81 @@ namespace Demo.WPF.ViewModels
                         .Distinct()
                         .OrderBy(c => c)
                         .ToList()!);
-                Countries.Insert(0, "(Все страны)");
-                SelectedCountry = "(Все страны)";
+                Countries.Insert(0, ResourceService.Filter_AllCountries);
+                SelectedCountry = ResourceService.Filter_AllCountries;
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Ошибка загрузки фильтров: {ex.Message}";
+                StatusMessage = $"{ResourceService.Error_LoadCities}: {ex.Message}";
             }
         }
 
-        // Loads data
-        private void LoadData()
+        // Loads data with pagination
+        public void LoadData()
         {
             try
             {
+                _isLoading = true;
+                
+                // Checks if the current page is valid
+                if (_currentPage < 1) _currentPage = 1;
+                
                 var query = _filterService.ApplyFilters(
                     dateFrom: DateFrom,
                     dateTo: DateTo,
-                    city: SelectedCity != "(Все города)" ? SelectedCity : null,
-                    country: SelectedCountry != "(Все страны)" ? SelectedCountry : null,
+                    city: SelectedCity != ResourceService.Filter_AllCities ? SelectedCity : null,
+                    country: SelectedCountry != ResourceService.Filter_AllCountries ? SelectedCountry : null,
                     firstName: string.IsNullOrWhiteSpace(FirstName) ? null : FirstName,
                     lastName: string.IsNullOrWhiteSpace(LastName) ? null : LastName,
                     surName: string.IsNullOrWhiteSpace(SurName) ? null : SurName);
 
                 query = query.OrderBy(r => r.Id);
-
+                
+                // Get total count for pagination
+                _totalRecords = query.Count();
+                
+                if (_totalRecords == 0)
+                {
+                    _totalPages = 0;
+                    Records = new ObservableCollection<Record>();
+                    StatusMessage = ResourceService.Status_NoData;
+                    OnPropertyChanged(nameof(PageInfo));
+                    return;
+                }
+                
+                _totalPages = (int)Math.Ceiling((double)_totalRecords / _pageSize);
+                
+                // Adjust current page if it exceeds total pages
+                if (_currentPage > _totalPages) _currentPage = _totalPages;
+                
+                // Select only one page
                 var records = query
-                    .Take(1000000)
+                    .Skip((_currentPage - 1) * _pageSize)
+                    .Take(_pageSize)
                     .ToList();
 
                 Records = new ObservableCollection<Record>(records);
-                StatusMessage = $"Загружено {records.Count} записей";
+                
+                int startRecord = (_currentPage - 1) * _pageSize + 1;
+                int endRecord = Math.Min(_currentPage * _pageSize, _totalRecords);
+                StatusMessage = $"{ResourceService.Import_Imported} {startRecord} - {endRecord} {ResourceService.Import_RecordsCount} {ResourceService.Pagination_Of} {_totalRecords}";
+                
+                // Update pagination UI
+                OnPropertyChanged(nameof(CurrentPage));
+                OnPropertyChanged(nameof(TotalPages));
+                OnPropertyChanged(nameof(PageInfo));
+                
+                // Update commands state
+                CommandManager.InvalidateRequerySuggested();
             }
-
             // If an error occurs
             catch (Exception ex)
             {
-                StatusMessage = $"Ошибка загрузки: {ex.Message}";
+                StatusMessage = $"{ResourceService.Error_LoadData}: {ex.Message}";
+            }
+            finally
+            {
+                _isLoading = false;
             }
         }
     }

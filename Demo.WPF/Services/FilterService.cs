@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Demo.WPF.Models;
+using Demo.WPF.Services;
 
 namespace Demo.WPF.Services
 {
@@ -23,7 +24,7 @@ namespace Demo.WPF.Services
             string? country = null,
             string? surName = null)
         {
-            string checkFilter = "Все города";
+            string checkFilter = ResourceService.Filter_AllCities;
 
             // Initializes a request
             var query = _context.Records.AsNoTracking().AsQueryable();

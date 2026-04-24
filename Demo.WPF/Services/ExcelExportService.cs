@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
 using Demo.WPF.Models;
+using Demo.WPF.Services;
 
 namespace Demo.WPF.Services
 {
@@ -46,7 +47,7 @@ namespace Demo.WPF.Services
                     parameters.SurName);
                 
                 // Creates a progress window with 0 progress
-                _progressWindow = new ExcelProgressWindow("Экспорт в Excel", 0, this);
+                _progressWindow = new ExcelProgressWindow(ResourceService.Dialog_Info, 0, this);
                 _progressWindow.Show();
                 
                 // Exports with batches for more optimized process
@@ -86,7 +87,7 @@ namespace Demo.WPF.Services
             {
                 // Creates a new Excel file
                 _workbook = new XLWorkbook();
-                _worksheet = _workbook.Worksheets.Add("Данные");
+                _worksheet = _workbook.Worksheets.Add(ResourceService.Status_LoadingData);
                 
                 CreateHeaders();
 
@@ -152,12 +153,12 @@ namespace Demo.WPF.Services
             if (_worksheet == null) return;
             
             _worksheet.Cell(1, 1).Value = "ID";
-            _worksheet.Cell(1, 2).Value = "Дата";
-            _worksheet.Cell(1, 3).Value = "Фамилия";
-            _worksheet.Cell(1, 4).Value = "Имя";
-            _worksheet.Cell(1, 5).Value = "Отчество";
-            _worksheet.Cell(1, 6).Value = "Город";
-            _worksheet.Cell(1, 7).Value = "Страна";
+            _worksheet.Cell(1, 2).Value = ResourceService.Filter_DateFrom;
+            _worksheet.Cell(1, 3).Value = ResourceService.Filter_LastName;
+            _worksheet.Cell(1, 4).Value = ResourceService.Filter_FirstName;
+            _worksheet.Cell(1, 5).Value = ResourceService.Filter_SurName;
+            _worksheet.Cell(1, 6).Value = ResourceService.Filter_City;
+            _worksheet.Cell(1, 7).Value = ResourceService.Filter_Country;
             
             var headerRange = _worksheet.Range("A1:G1");
             headerRange.Style.Font.Bold = true;
@@ -209,7 +210,7 @@ namespace Demo.WPF.Services
                 Filter = "Excel файлы (*.xlsx)|*.xlsx",
                 DefaultExt = "xlsx",
                 FileName = $"export_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx",
-                Title = "Экспорт в Excel"
+                Title = ResourceService.FileDialog_ExportExcel
             };
             
             if (saveDialog.ShowDialog() == true)
@@ -258,7 +259,7 @@ namespace Demo.WPF.Services
                 
                 _lblStatus = new Label
                 {
-                    Content = "Начало экспорта",
+                    Content = ResourceService.Status_ImportStarted,
                     HorizontalAlignment = HorizontalAlignment.Center
                 };
                 Grid.SetRow(_lblStatus, 0);
@@ -281,8 +282,8 @@ namespace Demo.WPF.Services
                 {
                     if (!_parentService.IsCancelled)
                     {
-                        var result = MessageBox.Show("Отменить экспорт?", 
-                            "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                        var result = MessageBox.Show(ResourceService.Dialog_ConfirmCancel, 
+                            ResourceService.Dialog_Info, MessageBoxButton.YesNo, MessageBoxImage.Question);
                         if (result == MessageBoxResult.Yes)
                         {
                             _parentService.CancelExport();
@@ -311,7 +312,7 @@ namespace Demo.WPF.Services
                 }
 
                 _progressBar.Value = Math.Min(current, (int)_progressBar.Maximum);
-                _lblStatus.Content = $"Экспортировано: {current:N0} / {total:N0}";
+                _lblStatus.Content = $"{ResourceService.Import_Imported}: {current:N0} / {total:N0}";
             }
         }
     }

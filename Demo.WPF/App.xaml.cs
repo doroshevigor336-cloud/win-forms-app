@@ -1,5 +1,5 @@
-﻿using System;
-using System.IO;
+﻿using System.Globalization;
+using System.Threading;
 using System.Windows;
 using Microsoft.Extensions.Configuration;
 using Demo.WPF.ViewModels;
@@ -10,6 +10,23 @@ namespace Demo.WPF
     public partial class App : Application
     {
         public IConfiguration Configuration { get; private set; } = null!;
+        
+        public static event EventHandler? LanguageChanged;
+
+        public static void ChangeLanguage(string cultureName)
+        {
+            var culture = new CultureInfo(cultureName);
+            Thread.CurrentThread.CurrentCulture = culture;
+            Thread.CurrentThread.CurrentUICulture = culture;
+            
+            // Updates viewmodel
+            if (Current.MainWindow?.DataContext is MainViewModel viewModel)
+            {
+                viewModel.ResetToFirstPageAndReload();
+            }
+            
+            LanguageChanged?.Invoke(null, EventArgs.Empty);
+        }
 
         protected override void OnStartup(StartupEventArgs e)
         {
