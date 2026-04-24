@@ -342,7 +342,7 @@ namespace CsvWinFormsApp
             
             try
             {
-                // Используем потоковый импорт без предварительного подсчета строк
+                // Import without counting the lines
                 var importedCount = await ImportCsvStreamingAsync(path, _cancellationTokenSource.Token);
                 
                 if (!_cancellationTokenSource.IsCancellationRequested)
@@ -383,7 +383,7 @@ namespace CsvWinFormsApp
             }
         }
         
-        // Потоковый импорт - читает файл один раз без загрузки в память
+        // Import
         private async Task<int> ImportCsvStreamingAsync(string filePath, CancellationToken cancellationToken)
         {
             // Uses smaller temporary tables for more optimized import
@@ -416,7 +416,6 @@ namespace CsvWinFormsApp
             var batchCount = 0;
             string? line;
             
-            // Единственный проход по файлу - читаем строку за строкой
             while ((line = await reader.ReadLineAsync()) != null)
             {
                 if (cancellationToken.IsCancellationRequested)
@@ -443,14 +442,13 @@ namespace CsvWinFormsApp
                     {
                         await BulkInsertAsync(connection, dataTable, cancellationToken);
                         
-                        // Примерный прогресс (без точного totalLines для избежания двойного чтения)
+                        // Progress
                         progressBar.Value = Math.Min(100, (int)((double)importedCount / (importedCount + 1000) * 100));
                         lblStatus.Text = $"{ResourceService.Import_Imported} {importedCount:N0} {ResourceService.Import_RecordsCount}";
                         
                         dataTable.Clear();
                         batchCount = 0;
                         
-                        // Даем UI подышать
                         await Task.Delay(1, cancellationToken);
                     }
                 }
