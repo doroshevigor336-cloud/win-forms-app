@@ -11,6 +11,10 @@
         private Button btnCancel;
         private DataGridView dataGridView;
         
+        // Language switch buttons
+        private Button btnRussian;
+        private Button btnEnglish;
+        
         // Elements for filters
         private Label lblFirstName;
         private TextBox txtFirstName;
@@ -31,6 +35,13 @@
         private Button btnFilter;
         private Button btnExportExcel;
         private Button btnExportXML;
+        
+        // Pagination controls
+        private Button btnPrev;
+        private Button btnNext;
+        private Label lblPageInfo;
+        private NumericUpDown numPage;
+        private Panel pnlPagination;
 
         protected override void Dispose(bool disposing)
         {
@@ -50,6 +61,10 @@
             this.btnCancel = new System.Windows.Forms.Button();
             this.dataGridView = new System.Windows.Forms.DataGridView();
             
+            // Language switch buttons
+            this.btnRussian = new System.Windows.Forms.Button();
+            this.btnEnglish = new System.Windows.Forms.Button();
+            
             // Elements for filters
             this.lblFirstName = new System.Windows.Forms.Label();
             this.txtFirstName = new System.Windows.Forms.TextBox();
@@ -68,7 +83,17 @@
             this.btnFilter = new System.Windows.Forms.Button();
             this.btnExportExcel = new System.Windows.Forms.Button();
             this.btnExportXML = new System.Windows.Forms.Button();
+            
+            // Pagination controls
+            this.btnPrev = new System.Windows.Forms.Button();
+            this.btnNext = new System.Windows.Forms.Button();
+            this.lblPageInfo = new System.Windows.Forms.Label();
+            this.numPage = new System.Windows.Forms.NumericUpDown();
+            this.pnlPagination = new System.Windows.Forms.Panel();
+            
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numPage)).BeginInit();
+            this.pnlPagination.SuspendLayout();
             this.SuspendLayout();
             
             // Import button
@@ -79,6 +104,24 @@
             this.btnImport.Text = "Импорт CSV";
             this.btnImport.UseVisualStyleBackColor = true;
             this.btnImport.Click += new System.EventHandler(this.btnImport_Click);
+            
+            // Russian language button
+            this.btnRussian.Location = new System.Drawing.Point(620, 30);
+            this.btnRussian.Name = "btnRussian";
+            this.btnRussian.Size = new System.Drawing.Size(70, 40);
+            this.btnRussian.TabIndex = 22;
+            this.btnRussian.Text = "Русский";
+            this.btnRussian.UseVisualStyleBackColor = true;
+            this.btnRussian.Click += new System.EventHandler(this.SetRussianLanguage);
+            
+            // English language button
+            this.btnEnglish.Location = new System.Drawing.Point(700, 30);
+            this.btnEnglish.Name = "btnEnglish";
+            this.btnEnglish.Size = new System.Drawing.Size(70, 40);
+            this.btnEnglish.TabIndex = 23;
+            this.btnEnglish.Text = "English";
+            this.btnEnglish.UseVisualStyleBackColor = true;
+            this.btnEnglish.Click += new System.EventHandler(this.SetEnglishLanguage);
             
             // ProgressBar to see the progress
             this.progressBar.Location = new System.Drawing.Point(30, 90);
@@ -116,7 +159,7 @@
             this.dataGridView.Name = "dataGridView";
             this.dataGridView.ReadOnly = true;
             this.dataGridView.RowTemplate.Height = 25;
-            this.dataGridView.Size = new System.Drawing.Size(740, 300);
+            this.dataGridView.Size = new System.Drawing.Size(740, 260);
             this.dataGridView.TabIndex = 4;
             
             // Filter for first name 
@@ -127,20 +170,20 @@
             this.lblFirstName.TabIndex = 5;
             this.lblFirstName.Text = "Имя:";
             
-            this.txtFirstName.Location = new System.Drawing.Point(270, 167);
+            this.txtFirstName.Location = new System.Drawing.Point(290, 167);
             this.txtFirstName.Name = "txtFirstName";
             this.txtFirstName.Size = new System.Drawing.Size(120, 23);
             this.txtFirstName.TabIndex = 6;
             
             // Filter for surname
             this.lblSurName.AutoSize = true;
-            this.lblSurName.Location = new System.Drawing.Point(400, 170);
+            this.lblSurName.Location = new System.Drawing.Point(420, 170);
             this.lblSurName.Name = "lblSurName";
             this.lblSurName.Size = new System.Drawing.Size(61, 15);
             this.lblSurName.TabIndex = 7;
             this.lblSurName.Text = "Отчество:";
              
-            this.txtSurName.Location = new System.Drawing.Point(470, 167);
+            this.txtSurName.Location = new System.Drawing.Point(490, 167);
             this.txtSurName.Name = "txtSurName";
             this.txtSurName.Size = new System.Drawing.Size(120, 23);
             this.txtSurName.TabIndex = 8;
@@ -226,7 +269,7 @@
             this.btnFilter.Click += new System.EventHandler(this.btnFilter_Click);
             
             // Export to Excel
-            this.btnExportExcel.Location = new System.Drawing.Point(490, 30);
+            this.btnExportExcel.Location = new System.Drawing.Point(310, 30);
             this.btnExportExcel.Name = "btnExportExcel";
             this.btnExportExcel.Size = new System.Drawing.Size(120, 40);
             this.btnExportExcel.TabIndex = 20;
@@ -235,7 +278,7 @@
             this.btnExportExcel.Click += new System.EventHandler(this.btnExportExcel_Click);
             
             // Export to XML 
-            this.btnExportXML.Location = new System.Drawing.Point(650, 30);
+            this.btnExportXML.Location = new System.Drawing.Point(440, 30);
             this.btnExportXML.Name = "btnExportXML";
             this.btnExportXML.Size = new System.Drawing.Size(120, 40);
             this.btnExportXML.TabIndex = 21;
@@ -243,10 +286,56 @@
             this.btnExportXML.UseVisualStyleBackColor = true;
             this.btnExportXML.Click += new System.EventHandler(this.btnExportXML_Click);
             
+            // Pagination panel
+            this.pnlPagination.BackColor = System.Drawing.SystemColors.Control;
+            this.pnlPagination.Controls.Add(this.btnPrev);
+            this.pnlPagination.Controls.Add(this.lblPageInfo);
+            this.pnlPagination.Controls.Add(this.btnNext);
+            this.pnlPagination.Controls.Add(this.numPage);
+            this.pnlPagination.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlPagination.Height = 45;
+            this.pnlPagination.Name = "pnlPagination";
+            
+            // Previous page button
+            this.btnPrev.Location = new System.Drawing.Point(240, 10);
+            this.btnPrev.Name = "btnPrev";
+            this.btnPrev.Size = new System.Drawing.Size(50, 25);
+            this.btnPrev.TabIndex = 0;
+            this.btnPrev.Text = "<";
+            this.btnPrev.UseVisualStyleBackColor = true;
+            
+            // Page info label
+            this.lblPageInfo.AutoSize = true;
+            this.lblPageInfo.Location = new System.Drawing.Point(300, 14);
+            this.lblPageInfo.Name = "lblPageInfo";
+            this.lblPageInfo.Size = new System.Drawing.Size(89, 15);
+            this.lblPageInfo.TabIndex = 1;
+            this.lblPageInfo.Text = "Страница 1 из 1";
+            this.lblPageInfo.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            
+            // Next page button
+            this.btnNext.Location = new System.Drawing.Point(500, 10);
+            this.btnNext.Name = "btnNext";
+            this.btnNext.Size = new System.Drawing.Size(50, 25);
+            this.btnNext.TabIndex = 2;
+            this.btnNext.Text = ">";
+            this.btnNext.UseVisualStyleBackColor = true;
+            
+            // Page number selector
+            this.numPage.Location = new System.Drawing.Point(560, 10);
+            this.numPage.Minimum = 1;
+            this.numPage.Name = "numPage";
+            this.numPage.Size = new System.Drawing.Size(60, 23);
+            this.numPage.TabIndex = 3;
+            this.numPage.Value = 1;
+            
             // Form1
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 650);
+            this.ClientSize = new System.Drawing.Size(800, 630);
+            this.Controls.Add(this.btnEnglish);
+            this.Controls.Add(this.btnRussian);
+            this.Controls.Add(this.pnlPagination);
             this.Controls.Add(this.btnExportXML);
             this.Controls.Add(this.btnExportExcel);
             this.Controls.Add(this.btnFilter);
@@ -273,6 +362,9 @@
             this.Text = "Приложение для импорта CSV и экспорта в Excel/XML";
             this.Load += new System.EventHandler(this.Form1_Load);
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numPage)).EndInit();
+            this.pnlPagination.ResumeLayout(false);
+            this.pnlPagination.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
         }

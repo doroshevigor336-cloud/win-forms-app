@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+
+    <data name="MainWindow_Title" xml:space="preserve">
+        <value>Приложение для импорта CSV и экспорта в Excel/XML</value>
+    </data>
+    <data name="Import_Button" xml:space="preserve">
+        <value>Импорт CSV</value>
+    </data>
+    <data name="Cancel_Button" xml:space="preserve">
+        <value>Отмена</value>
+    </data>
+    <data name="ExportExcel_Button" xml:space="preserve">
+        <value>Экспорт в Excel</value>
+    </data>
+    <data name="ExportXml_Button" xml:space="preserve">
+        <value>Экспорт в XML</value>
+    </data>
+    <data name="Filter_Button" xml:space="preserve">
+        <value>Применить фильтры</value>
+    </data>
+    <data name="Filter_LastName" xml:space="preserve">
+        <value>Фамилия:</value>
+    </data>
+    <data name="Filter_FirstName" xml:space="preserve">
+        <value>Имя:</value>
+    </data>
+    <data name="Filter_SurName" xml:space="preserve">
+        <value>Отчество:</value>
+    </data>
+    <data name="Filter_City" xml:space="preserve">
+        <value>Город:</value>
+    </data>
+    <data name="Filter_Country" xml:space="preserve">
+        <value>Страна:</value>
+    </data>
+    <data name="Filter_DateFrom" xml:space="preserve">
+        <value>С даты:</value>
+    </data>
+    <data name="Filter_DateTo" xml:space="preserve">
+        <value>По дату:</value>
+    </data>
+    <data name="Filter_AllCities" xml:space="preserve">
+        <value>(Все города)</value>
+    </data>
+    <data name="Filter_AllCountries" xml:space="preserve">
+        <value>(Все страны)</value>
+    </data>
+    <data name="Pagination_Page" xml:space="preserve">
+        <value>Страница</value>
+    </data>
+    <data name="Pagination_Of" xml:space="preserve">
+        <value>из</value>
+    </data>
+    <data name="Pagination_Prev" xml:space="preserve">
+        <value>◀</value>
+    </data>
+    <data name="Pagination_Next" xml:space="preserve">
+        <value>▶</value>
+    </data>
+    <data name="Status_Ready" xml:space="preserve">
+        <value>Готов к импорту</value>
+    </data>
+    <data name="Status_ImportStarted" xml:space="preserve">
+        <value>Начало импорта</value>
+    </data>
+    <data name="Status_ImportCompleted" xml:space="preserve">
+        <value>Импорт завершен:</value>
+    </data>
+    <data name="Status_ImportCancelled" xml:space="preserve">
+        <value>Импорт отменен</value>
+    </data>
+    <data name="Status_RecordsLoaded" xml:space="preserve">
+        <value>записей</value>
+    </data>
+    <data name="Import_RecordsCount" xml:space="preserve">
+        <value>строк</value>
+    </data>
+    <data name="Import_Imported" xml:space="preserve">
+        <value>Импортировано</value>
+    </data>
+    <data name="Dialog_Error" xml:space="preserve">
+        <value>Ошибка</value>
+    </data>
+    <data name="Dialog_Info" xml:space="preserve">
+        <value>Информация</value>
+    </data>
+    <data name="Language_Russian" xml:space="preserve">
+        <value>Русский</value>
+    </data>
+    <data name="Language_English" xml:space="preserve">
+        <value>English</value>
+    </data>
+</root>

@@ -49,7 +49,7 @@ public class AppDbContext : DbContext
     }
     
     // Connection string
-    public string GetConnectionString()
+    public string? GetConnectionString()
     {
         return this.Database.GetConnectionString();
     }

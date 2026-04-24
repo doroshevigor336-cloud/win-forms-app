@@ -61,7 +61,7 @@ namespace CsvWinFormsApp.Services
             }
 
             // If error occurs
-            catch (Exception ex)
+            catch (Exception)
             {
                 _progressForm?.Close();
                 return false;
